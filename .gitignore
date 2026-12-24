@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Generated build output
+dist/
+*.zip
+
+# Test / lint artifacts
+coverage/
+.eslintcache
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local environment / OS / editor files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
