@@ -265,6 +265,57 @@ function findBestBoardMove(state, player, index) {
   return candidates[0] || null;
 }
 
+export function getHintName(state, index) {
+  const player = state.players[state.currentPlayerIndex];
+  if (!player) return 'No hint available';
+  // 100% knowledge: all personalities known (DB order = most prominent first).
+  const fullKnown = new Set();
+  for (let i = 0; i < index.personalities.length; i++) fullKnown.add(i);
+  const fakePlayer = { ...player, ai: { knowledge: 100, sly: 0, suspicious: 0, attentive: 100, knownIds: fullKnown } };
+  const fakeState = { ...state, players: state.players.map((p, i) => (i === state.currentPlayerIndex ? fakePlayer : p)) };
+  const rng = () => 1; // deterministic, no bluffs
+
+  const endMove = findBestEndMove(fakeState, fakePlayer, index, rng);
+  if (endMove?.claimedName) return endMove.claimedName;
+
+  const handMove = (fakeState.turn.handCardsPlayed < 3) ? findBestHandMove(fakeState, fakePlayer, index, rng) : null;
+  const boardMove = findBestBoardMove(fakeState, fakePlayer, index);
+  const move = handMove || boardMove || endMove;
+
+  const nameForMove = (m) => {
+    if (!m) return null;
+    if (m.claimedName) return m.claimedName;
+    const track = fakeState.tracks[m.trackIndex];
+    const card = m.source === 'hand'
+      ? fakePlayer.hand.find((c) => c.id === m.cardId)
+      : Object.values(fakeState.board).flat().find((c) => c.id === m.cardId);
+    if (!card || !track) return null;
+    const simulated = simulatedProfileCards(track, card, m.action || 'place', m.slotIndex);
+    const matches = anyKnownMatchesProfile(simulated, fakePlayer, index);
+    return matches[0]?.n || null;
+  };
+
+  const moveName = nameForMove(move);
+  if (moveName) return moveName;
+
+  // Fallback: best match for any existing non-empty track.
+  for (let t = 0; t < TRACK_COUNT; t++) {
+    const cards = trackProfileCards(fakeState.tracks[t]);
+    if (cards.length === 0) continue;
+    const matches = anyKnownMatchesProfile(cards, fakePlayer, index);
+    if (matches[0]) return matches[0].n;
+  }
+
+  // Fallback: any personality matching any single card in hand.
+  for (const card of fakePlayer.hand) {
+    if (card.kind === 'letter') continue;
+    const matches = anyKnownMatchesProfile([card], fakePlayer, index);
+    if (matches[0]) return matches[0].n;
+  }
+
+  return index.personalities[0]?.n || 'No hint available';
+}
+
 function pickExchangeCards(state, player, index) {
   // Discard cards that don't help any known personality on any track.
   const scored = player.hand.map((card) => {
@@ -326,10 +377,18 @@ export function shouldChallenge(state, challenger, index, lastTurn, rng = Math.r
     }
   }
 
-  // Challenge incomplete images played to this turn.
-  const playedTracks = new Set((lastTurn.plays || []).filter((p) => p.type !== 'exchange' && typeof p.track === 'number').map((p) => p.track));
-  for (const trackIndex of playedTracks) {
+  return { challenge: false };
+}
+
+export function shouldChallengeIncomplete(state, challenger, index, lastTurn, trackIndices, rng = Math.random) {
+  if (!lastTurn) return { challenge: false };
+  const tracks = Array.isArray(trackIndices) && trackIndices.length > 0
+    ? trackIndices
+    : [...new Set((lastTurn.plays || []).filter((p) => p.type !== 'exchange' && typeof p.track === 'number').map((p) => p.track))];
+
+  for (const trackIndex of tracks) {
     const track = state.tracks[trackIndex];
+    if (!track) continue;
     const trackCards = trackProfileCards(track);
     if (trackCards.length === 0) continue;
     const fullMatches = findMatchingPersonalities(index, trackCards, null, 1);

@@ -78,6 +78,22 @@ tests/game.test.js        Vitest tests for the rules engine
 dist/                     Generated browser build
 ```
 
+## Change Log
+
+### 1.0.0
+ - Initial Release
+
+### 1.1.0
+ - Redesigned the UI with a white/blue theme, card-category colors, responsive 4K-friendly layout, and bundled local fonts (Fredoka for headers, Atkinson Hyperlegible Next for body).
+ - Added a setup cover hero image and updated setup defaults (5 computer opponents, 1% knowledge, random starting player, and random non-fictional first names for opponents).
+ - Added a **Give Hint** button (once per turn) that suggests a best-play personality name using full database knowledge.
+ - Made computer opponents challenge completed and incomplete images (including computer-vs-computer), with round-robin challenge flow, result modals, and DB auto-resolution for computer-vs-computer incomplete challenges.
+ - Fixed gameplay rules: discard replaced cards when changing an image; prevent duplicate cards in the same profile; accept only the primary last-name initial for letter endings; challenge completed images only at completion and incomplete images only at turn end (with selection when multiple).
+ - Improved AI play/challenge behavior (prominent-first knowledge selection, fewer pointless/low-value plays, fuzzy name matching, and plausible bluff names).
+ - Updated the bundled personality database (QRank-ordered, Wikidata head-of-state/government enrichment, death-date refresh overrides, and occupation/data mapping fixes).
+ - Updated build to bundle image/font assets.
+
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

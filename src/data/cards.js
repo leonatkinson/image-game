@@ -15,11 +15,11 @@ export const CATEGORIES = {
 };
 
 export const CATEGORY_COLORS = {
-  [CATEGORIES.ACTIVITY]: '#3b82c4', // blue
-  [CATEGORIES.LETTER]: '#d9534f',   // red
-  [CATEGORIES.PLACE]: '#e89a3c',    // orange
-  [CATEGORIES.STATUS]: '#5a9a5a',   // green
-  [CATEGORIES.TIME]: '#8b5a2b',     // brown
+  [CATEGORIES.ACTIVITY]: '#3037ab', // blue
+  [CATEGORIES.LETTER]: '#d32f2f',   // red
+  [CATEGORIES.PLACE]: '#ef6c00',    // orange
+  [CATEGORIES.STATUS]: '#326449',   // green
+  [CATEGORIES.TIME]: '#5c2d1d',     // brown
 };
 
 export const CATEGORY_ORDER = [

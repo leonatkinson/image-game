@@ -56,9 +56,9 @@ export function createInitialState(playerConfigs, { rng = Math.random } = {}) {
   }
   deck = deck.concat(remainder);
 
-  return {
+  const state = {
     players,
-    currentPlayerIndex: 0,
+    currentPlayerIndex: Math.floor(rng() * players.length),
     deck,
     board,
     tracks: emptyTracks(),
@@ -77,6 +77,8 @@ export function createInitialState(playerConfigs, { rng = Math.random } = {}) {
     log: [],
     rngSeeded: false,
   };
+  state.log.push(`${state.players[state.currentPlayerIndex].name} goes first.`);
+  return state;
 }
 
 export function currentPlayer(state) {
